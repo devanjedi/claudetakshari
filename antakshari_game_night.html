@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antakshari Game Night</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --gold: #C8780A;
+    --gold-light: #E8980A;
+    --gold-dark: #7A4200;
+    --bg: #FBF5EC;
+    --bg2: #F5EAD8;
+    --bg3: #EDE0C8;
+    --surface: #FFFFFF;
+    --surface2: #FEF6EE;
+    --border: rgba(160,90,0,0.2);
+    --border-bright: rgba(160,90,0,0.5);
+    --text: #1C1008;
+    --text-muted: #6A5030;
+    --red: #CC2020;
+    --green: #1A8840;
+    --blue: #1060C8;
+    --team1: #D06000;
+    --team2: #1A8840;
+    --team3: #6030B0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .display { font-family: 'Playfair Display', serif; }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 24px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+  }
+  #topbar .title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--gold); letter-spacing: 0.04em; }
+  #topbar .round-badge {
+    font-size: 13px; font-weight: 500;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 4px 14px; border-radius: 20px; color: var(--gold-light);
+  }
+
+  /* ── SCOREBOARD ── */
+  #scoreboard {
+    display: flex; gap: 12px; padding: 12px 24px;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+  }
+  .team-score {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 12px; gap: 4px;
+    position: relative; overflow: hidden;
+  }
+  .team-score::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .team-score.t1::before { background: var(--team1); }
+  .team-score.t2::before { background: var(--team2); }
+  .team-score.t3::before { background: var(--team3); }
+  .team-name-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .t1 .team-name-label { color: var(--team1); }
+  .t2 .team-name-label { color: var(--team2); }
+  .t3 .team-name-label { color: var(--team3); }
+  .score-val { font-family: 'Playfair Display', serif; font-size: 28px; line-height: 1; }
+  .score-btns { display: flex; gap: 6px; margin-top: 2px; }
+  .score-btns button {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--text); font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: background 0.15s;
+  }
+  .score-btns button:hover { background: var(--surface2); }
+  .score-btns button.plus { color: var(--green); }
+  .score-btns button.minus { color: var(--red); }
+
+  /* ── MAIN AREA ── */
+  #main { padding: 20px 24px; max-width: 960px; margin: 0 auto; }
+
+  /* ── NAV TABS ── */
+  #round-nav { display: flex; gap: 8px; margin-bottom: 20px; }
+  .rnav-btn {
+    flex: 1; padding: 10px; text-align: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); transition: all 0.15s;
+  }
+  .rnav-btn:hover { border-color: var(--gold); color: var(--text); }
+  .rnav-btn.active { background: var(--surface2); border-color: var(--gold); color: var(--gold-light); }
+
+  /* ── PANELS ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── ROUND 1 ── */
+  .round-info-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-bottom: 16px;
+  }
+  .round-info-card h2 { font-size: 22px; color: var(--gold-light); margin-bottom: 8px; }
+  .round-info-card p { color: var(--text-muted); font-size: 15px; line-height: 1.6; }
+
+  .letter-display {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--bg3); border: 1px solid var(--border-bright);
+    border-radius: 16px; padding: 32px; margin: 16px 0;
+  }
+  .letter-display .label { font-size: 13px; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  .current-letter { font-family: 'Playfair Display', serif; font-size: 96px; line-height: 1; color: var(--gold); }
+  .letter-controls { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+  .letter-controls button {
+    padding: 8px 20px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text); font-size: 14px; cursor: pointer; transition: all 0.15s;
+  }
+  .letter-controls button:hover { border-color: var(--gold); color: var(--gold-light); }
+  .letter-controls button.primary {
+    background: var(--gold-dark); border-color: var(--gold); color: var(--gold-light); font-weight: 600;
+  }
+  #custom-letter { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font-size: 22px; width: 60px; text-align: center; text-transform: uppercase; }
+  #timer-display {
+    font-family: 'Playfair Display', serif; font-size: 48px; color: var(--gold-light);
+    text-align: center; margin: 8px 0;
+  }
+  #timer-display.urgent { color: var(--red); }
+  .timer-btns { display: flex; gap: 10px; justify-content: center; }
+  .timer-btns button {
+    padding: 10px 28px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+  .timer-btns button:hover { border-color: var(--gold); }
+  .timer-btns button.primary { background: var(--gold-dark); border-color: var(--gold); color: var(--gold-light); }
+
+  /* ── ROUND 2 ── */
+  .song-list { display: flex; flex-direction: column; gap: 12px; }
+  .song-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 20px;
+  }
+  .song-card .song-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .song-card .song-title { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--gold-light); }
+  .song-card .song-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .song-card .cue-info { font-size: 12px; color: var(--text-muted); margin-top: 6px; font-style: italic; }
+  .song-card .answer-block {
+    margin-top: 12px; padding: 12px 14px;
+    background: var(--bg3); border-radius: 8px; border-left: 3px solid var(--gold);
+    display: none;
+  }
+  .song-card .answer-block.visible { display: block; }
+  .song-card .answer-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 4px; font-weight: 600; }
+  .song-card .answer-text { font-size: 15px; color: var(--text); font-style: italic; line-height: 1.5; }
+  .audio-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .audio-row input[type=file] { font-size: 12px; color: var(--text-muted); }
+  .audio-row audio { flex: 1; min-width: 200px; height: 32px; }
+  .card-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .card-btns button {
+    padding: 6px 16px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--text-muted); font-size: 13px; cursor: pointer; transition: all 0.15s;
+  }
+  .card-btns button:hover { border-color: var(--gold); color: var(--text); }
+  .card-btns button.reveal-btn { border-color: var(--gold); color: var(--gold-light); }
+
+  /* ── ROUND 3 ── */
+  .lyrics-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 24px; margin-bottom: 12px;
+  }
+  .lyrics-card .lyric-number { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 6px; }
+  .lyrics-card .lyric-text { font-size: 16px; line-height: 1.7; color: var(--text); margin-bottom: 12px; }
+  .lyrics-card .lyric-hint { font-size: 13px; color: var(--text-muted); font-style: italic; margin-top: -6px; margin-bottom: 10px; display: none; }
+  .lyrics-card .lyric-hint.visible { display: block; }
+  .lyrics-card .answer-block { margin-top: 0; }
+
+  /* ── ROUND 4 ── */
+  .rf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .rf-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; text-align: center; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .rf-card:hover { border-color: var(--gold); background: var(--surface2); }
+  .rf-card.active { border-color: var(--gold-light); background: var(--surface2); }
+  .rf-card .word-label { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--gold); margin-bottom: 4px; }
+  .rf-card .word-hint { font-size: 11px; color: var(--text-muted); }
+
+  #rf-active-area {
+    background: var(--surface); border: 2px solid var(--gold);
+    border-radius: 16px; padding: 28px 24px; text-align: center; display: none;
+  }
+  #rf-active-area.visible { display: block; }
+  #rf-word-display { font-family: 'Playfair Display', serif; font-size: 56px; color: var(--gold-light); margin-bottom: 8px; }
+  #rf-timer { font-family: 'Playfair Display', serif; font-size: 48px; color: var(--text); margin: 12px 0; }
+  #rf-timer.urgent { color: var(--red); }
+  #rf-progress { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; margin: 12px 0; }
+  #rf-progress-bar { height: 100%; background: var(--gold); transition: width 0.5s linear; }
+  .rf-btns { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+  .rf-btns button {
+    padding: 10px 24px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+  .rf-btns button:hover { border-color: var(--gold); }
+  .rf-btns button.start-btn { background: var(--gold-dark); border-color: var(--gold); color: var(--gold-light); }
+
+  /* ── SETTINGS ── */
+  #settings-panel { padding: 4px 0; }
+  .settings-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .settings-section h3 { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--gold-light); margin-bottom: 14px; }
+  .team-name-input { display: flex; flex-direction: column; gap: 8px; }
+  .team-row { display: flex; align-items: center; gap: 10px; }
+  .team-row label { font-size: 13px; min-width: 60px; }
+  .t1-label { color: var(--team1); }
+  .t2-label { color: var(--team2); }
+  .t3-label { color: var(--team3); }
+  .team-row input { flex: 1; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font-size: 14px; }
+  .save-btn { padding: 9px 24px; border-radius: 8px; border: 1px solid var(--gold); background: var(--gold-dark); color: var(--gold-light); font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--gold);
+    padding: 10px 24px; border-radius: 20px; font-size: 14px; color: var(--gold-light);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    z-index: 1000;
+  }
+  #toast.show { opacity: 1; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+  /* ── AUDIENCE SCREEN ── */
+  #audience-root {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    flex-direction: column;
+    display: none;
+  }
+  .aud-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .aud-title { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold); }
+  .aud-round-badge {
+    font-size: 16px; font-weight: 600;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 8px 24px; border-radius: 20px; color: var(--gold-light);
+  }
+  .aud-scores {
+    display: flex; gap: 24px; padding: 32px 40px; flex: 1; min-height: 0;
+  }
+  .aud-team {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px 20px;
+    position: relative; overflow: hidden;
+  }
+  .aud-team::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 8px;
+  }
+  .aud-team.t0::before { background: var(--team1); }
+  .aud-team.t1::before { background: var(--team2); }
+  .aud-team.t2::before { background: var(--team3); }
+  .aud-team-name {
+    font-size: 20px; font-weight: 600; letter-spacing: 0.07em;
+    text-transform: uppercase; margin-bottom: 20px;
+  }
+  .aud-team.t0 .aud-team-name { color: var(--team1); }
+  .aud-team.t1 .aud-team-name { color: var(--team2); }
+  .aud-team.t2 .aud-team-name { color: var(--team3); }
+  .aud-score-num {
+    font-family: 'Playfair Display', serif; font-size: 140px; line-height: 1; color: var(--text);
+  }
+  .aud-timer-area {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 20px 40px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 130px; flex-shrink: 0;
+  }
+  .aud-timer-label { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+  #aud-r1-timer { font-family: 'Playfair Display', serif; font-size: 72px; color: var(--gold-light); line-height: 1; }
+  #aud-r1-timer.urgent { color: var(--red); }
+  #aud-rf-word { font-family: 'Playfair Display', serif; font-size: 52px; color: var(--gold); margin-bottom: 4px; }
+  #aud-rf-timer { font-family: 'Playfair Display', serif; font-size: 72px; color: var(--text); line-height: 1; }
+  #aud-rf-timer.urgent { color: var(--red); }
+  #aud-rf-progress { height: 6px; background: var(--bg3); border-radius: 3px; width: 400px; max-width: 80vw; margin: 10px auto 0; overflow: hidden; }
+  #aud-rf-bar { height: 100%; background: var(--gold); transition: width 0.5s linear; }
+  .aud-no-timer { color: var(--text-muted); font-size: 15px; }
+  #aud-open-btn {
+    padding: 6px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text-muted); font-size: 13px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  #aud-open-btn:hover { border-color: var(--gold); color: var(--gold-light); }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="title">&#9836; Antakshari Game Night</div>
+  <button id="aud-open-btn" onclick="openAudienceScreen()">&#128065; Audience Screen</button>
+  <div id="current-round-badge" class="round-badge">Round 1 — Traditional</div>
+</div>
+
+<div id="scoreboard">
+  <div class="team-score t1">
+    <div class="team-name-label" id="label-t1">Team Taan</div>
+    <div class="score-val" id="score-t1">0</div>
+    <div class="score-btns">
+      <button class="plus" onclick="adjustScore(0,1)" title="+1">+</button>
+      <button class="minus" onclick="adjustScore(0,-1)" title="-1">-</button>
+    </div>
+  </div>
+  <div class="team-score t2">
+    <div class="team-name-label" id="label-t2">Team Sur</div>
+    <div class="score-val" id="score-t2">0</div>
+    <div class="score-btns">
+      <button class="plus" onclick="adjustScore(1,1)">+</button>
+      <button class="minus" onclick="adjustScore(1,-1)">-</button>
+    </div>
+  </div>
+  <div class="team-score t3">
+    <div class="team-name-label" id="label-t3">Team Raag</div>
+    <div class="score-val" id="score-t3">0</div>
+    <div class="score-btns">
+      <button class="plus" onclick="adjustScore(2,1)">+</button>
+      <button class="minus" onclick="adjustScore(2,-1)">-</button>
+    </div>
+  </div>
+</div>
+
+<div id="main">
+  <div id="round-nav">
+    <div class="rnav-btn active" onclick="showPanel('r1')">Round 1<br><small style="font-weight:400;color:var(--text-muted)">Traditional</small></div>
+    <div class="rnav-btn" onclick="showPanel('r2')">Round 2<br><small style="font-weight:400;color:var(--text-muted)">Antara</small></div>
+    <div class="rnav-btn" onclick="showPanel('r3')">Round 3<br><small style="font-weight:400;color:var(--text-muted)">Lyrics</small></div>
+    <div class="rnav-btn" onclick="showPanel('r4')">Round 4<br><small style="font-weight:400;color:var(--text-muted)">Rapid Fire</small></div>
+    <div class="rnav-btn" onclick="showPanel('settings')">&#9881;<br><small style="font-weight:400;color:var(--text-muted)">Settings</small></div>
+  </div>
+
+  <!-- ROUND 1 -->
+  <div id="panel-r1" class="panel active">
+    <div class="round-info-card">
+      <h2>Round 1 — Traditional Antakshari</h2>
+      <p>Teams take turns singing songs. The next team must start with the last letter of the previous song. 10 minutes total — use the timer below.</p>
+    </div>
+
+    <div class="letter-display">
+      <div class="label">Current letter</div>
+      <div class="current-letter" id="current-letter-display">?</div>
+      <div class="letter-controls">
+        <input id="custom-letter" maxlength="1" placeholder="ए" oninput="setCustomLetter(this.value)" title="Type a letter">
+        <button onclick="randomLetter()">Random Hindi Letter</button>
+        <button onclick="clearLetter()">Clear</button>
+      </div>
+    </div>
+
+    <div class="round-info-card" style="margin-top:16px">
+      <h2 style="font-size:17px;margin-bottom:12px;">Round Timer — 10 minutes</h2>
+      <div id="timer-display">10:00</div>
+      <div class="timer-btns" style="margin-top:12px;">
+        <button class="primary" onclick="startTimer()">Start</button>
+        <button onclick="pauseTimer()">Pause</button>
+        <button onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROUND 2 -->
+  <div id="panel-r2" class="panel">
+    <div class="round-info-card">
+      <h2>Round 2 — Antara Round</h2>
+      <p>Play the mukhda clip. Teams must continue with the antara. Load your downloaded audio files using the buttons on each card. Reveal the answer when ready.</p>
+    </div>
+    <div class="song-list" id="song-list-r2"></div>
+  </div>
+
+  <!-- ROUND 3 -->
+  <div id="panel-r3" class="panel">
+    <div class="round-info-card">
+      <h2>Round 3 — Lyrics Round</h2>
+      <p>Read the antara lyrics aloud — plain language, no tune. Teams guess the song and must sing it in tune. Reveal the answer when ready.</p>
+    </div>
+    <div id="lyrics-list-r3"></div>
+  </div>
+
+  <!-- ROUND 4 -->
+  <div id="panel-r4" class="panel">
+    <div class="round-info-card">
+      <h2>Round 4 — Rapid Fire</h2>
+      <p>Click a word below to activate it. Teams have 60 seconds to name 5 songs containing or starting with that word. Use the timer.</p>
+      <p style="margin-top:8px;font-size:13px;color:var(--gold)">Rule: Song title OR first line must include the word. One point per valid song, max 5.</p>
+    </div>
+    <div class="rf-grid" id="rf-grid"></div>
+    <div id="rf-active-area">
+      <div id="rf-word-display">—</div>
+      <div id="rf-timer">60</div>
+      <div id="rf-progress"><div id="rf-progress-bar" style="width:100%"></div></div>
+      <div class="rf-btns">
+        <button class="start-btn" onclick="startRFTimer()">Start Timer</button>
+        <button onclick="pauseRFTimer()">Pause</button>
+        <button onclick="resetRFTimer()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="panel-settings" class="panel" id="settings-panel">
+    <div class="settings-section">
+      <h3>Team Names</h3>
+      <div class="team-name-input">
+        <div class="team-row"><label class="t1-label">Team 1</label><input id="input-t1" value="Team Taan" placeholder="Team name"></div>
+        <div class="team-row"><label class="t2-label">Team 2</label><input id="input-t2" value="Team Sur" placeholder="Team name"></div>
+        <div class="team-row"><label class="t3-label">Team 3</label><input id="input-t3" value="Team Raag" placeholder="Team name"></div>
+        <button class="save-btn" onclick="saveTeamNames()">Save Names</button>
+      </div>
+    </div>
+    <div class="settings-section">
+      <h3>Score Reset</h3>
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:12px;">Reset all team scores to zero.</p>
+      <button class="save-btn" style="background:var(--bg3);border-color:var(--red);color:var(--red);" onclick="resetScores()">Reset All Scores</button>
+    </div>
+    <div class="settings-section">
+      <h3>Round 2 — Audio Notes</h3>
+      <p style="color:var(--text-muted);font-size:14px;line-height:1.6;">
+        Download each song and load it using the file picker on the song card.<br>
+        Cue the song to the right timestamp before playing.<br>
+        Suggested sources: YouTube (download with yt-dlp or similar), JioSaavn, or Gaana.<br>
+        File format: MP3 or M4A works best.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- AUDIENCE SCREEN -->
+<div id="audience-root">
+  <div class="aud-header">
+    <div class="aud-title">&#9836; Antakshari Game Night</div>
+    <div id="aud-round" class="aud-round-badge">Round 1 — Traditional</div>
+  </div>
+  <div class="aud-scores">
+    <div class="aud-team t0">
+      <div class="aud-team-name" id="aud-name-0">Team Taan</div>
+      <div class="aud-score-num" id="aud-score-0">0</div>
+    </div>
+    <div class="aud-team t1">
+      <div class="aud-team-name" id="aud-name-1">Team Sur</div>
+      <div class="aud-score-num" id="aud-score-1">0</div>
+    </div>
+    <div class="aud-team t2">
+      <div class="aud-team-name" id="aud-name-2">Team Raag</div>
+      <div class="aud-score-num" id="aud-score-2">0</div>
+    </div>
+  </div>
+  <div class="aud-timer-area">
+    <div id="aud-r1-area" style="display:none">
+      <div class="aud-timer-label">Round Timer</div>
+      <div id="aud-r1-timer">10:00</div>
+    </div>
+    <div id="aud-rf-area" style="display:none">
+      <div id="aud-rf-word">—</div>
+      <div id="aud-rf-timer">60</div>
+      <div id="aud-rf-progress"><div id="aud-rf-bar" style="width:100%"></div></div>
+    </div>
+    <div id="aud-no-timer" class="aud-no-timer"></div>
+  </div>
+</div>
+
+<script>
+const scores = [0, 0, 0];
+
+const r2Songs = [
+  {
+    title: "Yeh Raat Yeh Chandni Phir Kahan",
+    meta: "Jaal (1952) — Hemant Kumar",
+    cue: "Play from 0:30 → pause at 1:00",
+    answerTime: "Answer reveals at 1:03",
+    answer: "Hey, pedo ki shakhon pe soyi soyi chandni\nTere khayalon mein khoyi khoyi chandni",
+    lyricsUrl: "https://gaana.com/lyrics/yeh-raat-yeh-chandni-1"
+  },
+  {
+    title: "Pyar Kiya To Darna Kya",
+    meta: "Mughal-e-Azam (1960) — Lata Mangeshkar",
+    cue: "Play from 2:55 → pause at 3:26",
+    answerTime: "Answer reveals at 3:36",
+    answer: "Aaj kahenge dil ka fasaana\nJaan bhi le le chahe zamana",
+    lyricsUrl: "https://genius.com/Lata-mangeshkar-pyar-kiya-to-darna-kya-lyrics"
+  },
+  {
+    title: "Na Jaane Kahan Se Aayi Hai",
+    meta: "Chalbaaz (1989) — Ila Arun, S.P. Balasubrahmanyam",
+    cue: "Play from 0:57 → pause at 1:20",
+    answerTime: "Answer reveals at 2:02",
+    answer: "Yeh bheega hua badan tera\nIs dil mein aag laga dega",
+    lyricsUrl: "https://www.smule.com/song/amit-kumar-kavita-krishnamurthy-na-jaane-kahan-se-aayi-chaalbaaz-perfect-karaoke-lyrics/6415645_6415645/arrangement"
+  },
+  {
+    title: "Pehla Pehla Pyaar Hai",
+    meta: "Hum Aapke Hain Koun (1994) — S.P. Balasubrahmanyam, Lata Mangeshkar",
+    cue: "Play from 0:48 → pause at 1:25",
+    answerTime: "Answer reveals at 1:46",
+    answer: "Uski nazar palkon ki chimlan se\nMujhe dekhti hai chupke chupke",
+    lyricsUrl: "https://gaana.com/lyrics/pehla-pehla-pyar-2"
+  },
+  {
+    title: "Suraj Hua Maddham",
+    meta: "Kabhi Khushi Kabhie Gham (2001) — Sonu Nigam, Alka Yagnik",
+    cue: "Play from 1:53 → pause at 2:27",
+    answerTime: "Answer reveals at 3:56",
+    answer: "Hai khubsurat yeh pal\nSab kuch raha badal",
+    lyricsUrl: "https://genius.com/Genius-romanizations-alka-yagnik-and-sonu-nigam-suraj-hua-maddham-romanized-lyrics"
+  },
+  {
+    title: "Tum Hi Ho",
+    meta: "Aashiqui 2 (2013) — Arijit Singh",
+    cue: "Play from 0:30 → pause at 1:05",
+    answerTime: "Answer reveals at 2:54",
+    answer: "Tere liye hi jiya main\nKhudko jo yun de diya hai",
+    lyricsUrl: "https://genius.com/Genius-romanizations-arijit-singh-tum-hi-ho-romanized-lyrics"
+  }
+];
+
+const r3Songs = [
+  {
+    lyrics: "Apna hi saaya dekh ke tum jaane jahan sharma gaye. Abhi to yeh pehli manzil hai — tum to abhi se ghabra gaye.",
+    hint: null,
+    answer: "O Mere Dil Ke Chain",
+    answerMeta: "Mere Jeevan Saathi (1972) — Kishore Kumar, R.D. Burman"
+  },
+  {
+    lyrics: "Pyaar ki galliyan, baghon ki kaliyaan, sab rang raliya — pooch rahi hai...",
+    hint: null,
+    answer: "Mere Sapno Ki Rani",
+    answerMeta: "Aradhana (1969) — Kishore Kumar"
+  },
+  {
+    lyrics: "Tum jo kehdo toh chaand taaron ko tod launga main. In hawaon ko, in ghataon ko mod launga main.",
+    hint: null,
+    answer: "Dil Ne Yeh Kaha Hai Dil Se",
+    answerMeta: "Dhadkan (2000) — Alka Yagnik"
+  },
+  {
+    lyrics: "Dil ki khata bhi hai kya. Mujhko gila bhi hai kya. Is dillagi ke siva dil ne kiya bhi hai kya.",
+    hint: null,
+    answer: "Dil Deewana",
+    answerMeta: "Pardes (1997) — Sonu Nigam"
+  },
+  {
+    lyrics: "Jispe hum mar mite usko pata bhi nahi. Kya gila hum karein woh bewafa bhi nahi.",
+    hint: "Extra hint: Humne jo sun liya, usne kaha bhi nahi.",
+    answer: "Pyar Kar",
+    answerMeta: "Dil To Pagal Hai (1997)"
+  },
+  {
+    lyrics: "Dekh lo humko kareeb se. Aaj hum liye hain naseeb se. Yeh pal phir kahan, aur yeh manzil phir kahan.",
+    hint: null,
+    answer: "Gazab Ka Hai Din",
+    answerMeta: "Qayamat Se Qayamat Tak (1988) — Udit Narayan"
+  }
+];
+
+const r4Words = [
+  { word: "Sanam", hint: "Many classic ghazals + film songs" },
+  { word: "Khushi", hint: "Emotions, celebrations" },
+  { word: "Dard", hint: "Pain, longing" },
+  { word: "Hawa", hint: "Wind, breeze" },
+  { word: "Dil", hint: "The classic — unlimited options!" },
+  { word: "Raat", hint: "Night songs — plenty of them" }
+];
+
+const hindiLetters = ['क','ख','ग','घ','च','छ','ज','झ','ट','ठ','ड','ढ','त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व','श','स','ह'];
+
+let timerInterval = null;
+let timerSeconds = 600;
+let rfTimerInterval = null;
+let rfSeconds = 60;
+let rfMax = 60;
+let currentRFWord = null;
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.rnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  const idx = ['r1','r2','r3','r4','settings'].indexOf(id);
+  document.querySelectorAll('.rnav-btn')[idx].classList.add('active');
+  const names = ['Round 1 — Traditional','Round 2 — Antara','Round 3 — Lyrics','Round 4 — Rapid Fire','Settings'];
+  document.getElementById('current-round-badge').textContent = names[idx] || '';
+  broadcastState();
+}
+
+function adjustScore(teamIdx, delta) {
+  scores[teamIdx] = Math.max(0, scores[teamIdx] + delta);
+  document.getElementById('score-t' + (teamIdx+1)).textContent = scores[teamIdx];
+  toast((delta > 0 ? '+1' : '-1') + ' point for ' + ['Team 1','Team 2','Team 3'][teamIdx]);
+  broadcastState();
+}
+
+function saveTeamNames() {
+  ['t1','t2','t3'].forEach((t,i) => {
+    const val = document.getElementById('input-' + t).value.trim() || ['Team Taan','Team Sur','Team Raag'][i];
+    document.getElementById('label-' + t).textContent = val;
+  });
+  toast('Team names saved!');
+  broadcastState();
+}
+
+function resetScores() {
+  if (!confirm('Reset all scores to 0?')) return;
+  scores.fill(0);
+  [1,2,3].forEach(i => document.getElementById('score-t'+i).textContent = '0');
+  toast('Scores reset.');
+  broadcastState();
+}
+
+// ── TIMER (R1)
+function startTimer() {
+  if (timerInterval) return;
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    if (timerSeconds <= 0) { timerSeconds = 0; clearInterval(timerInterval); timerInterval = null; toast('Time is up!'); }
+    updateTimerDisplay();
+  }, 1000);
+}
+function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
+function resetTimer() { pauseTimer(); timerSeconds = 600; updateTimerDisplay(); document.getElementById('timer-display').classList.remove('urgent'); }
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  document.getElementById('timer-display').textContent = m + ':' + String(s).padStart(2,'0');
+  document.getElementById('timer-display').classList.toggle('urgent', timerSeconds <= 60);
+  broadcastState();
+}
+
+// ── LETTERS
+function setCustomLetter(v) {
+  if (v) document.getElementById('current-letter-display').textContent = v.toUpperCase();
+}
+function randomLetter() {
+  const l = hindiLetters[Math.floor(Math.random() * hindiLetters.length)];
+  document.getElementById('current-letter-display').textContent = l;
+  document.getElementById('custom-letter').value = '';
+}
+function clearLetter() {
+  document.getElementById('current-letter-display').textContent = '?';
+  document.getElementById('custom-letter').value = '';
+}
+
+// ── BUILD R2
+function buildR2() {
+  const container = document.getElementById('song-list-r2');
+  r2Songs.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'song-card';
+    card.innerHTML = `
+      <div class="song-header">
+        <div>
+          <div class="song-title">${i+1}. ${s.title}</div>
+          <div class="song-meta">${s.meta}</div>
+          <div class="cue-info">${s.cue} &nbsp;|&nbsp; ${s.answerTime}</div>
+          <a href="${s.lyricsUrl}" target="_blank" style="font-size:12px;color:var(--gold);text-decoration:none;margin-top:4px;display:inline-block;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">&#127925; Lyrics</a>
+        </div>
+      </div>
+      <div class="audio-row">
+        <label style="font-size:12px;color:var(--text-muted);min-width:80px">Load audio:</label>
+        <input type="file" accept="audio/*" onchange="loadAudio(this, 'audio-${i}')" style="font-size:12px;color:var(--text-muted);">
+        <audio id="audio-${i}" controls style="flex:1;min-width:180px;height:32px;display:none;"></audio>
+      </div>
+      <div class="card-btns">
+        <button class="reveal-btn" onclick="revealAnswer('r2ans-${i}')">Reveal Answer</button>
+        <button onclick="hideAnswer('r2ans-${i}')">Hide</button>
+      </div>
+      <div class="answer-block" id="r2ans-${i}">
+        <div class="answer-label">Antara</div>
+        <div class="answer-text">${s.answer.replace(/\n/g,'<br>')}</div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function loadAudio(input, audioId) {
+  const file = input.files[0];
+  if (!file) return;
+  const audio = document.getElementById(audioId);
+  audio.src = URL.createObjectURL(file);
+  audio.style.display = 'block';
+  toast('Loaded: ' + file.name);
+}
+
+// ── BUILD R3
+function buildR3() {
+  const container = document.getElementById('lyrics-list-r3');
+  r3Songs.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'lyrics-card';
+    card.innerHTML = `
+      <div class="lyric-number">Clue ${i+1}</div>
+      <div class="lyric-text">"${s.lyrics}"</div>
+      ${s.hint ? `<div class="lyric-hint" id="r3hint-${i}">Hint: ${s.hint}</div>` : ''}
+      <div class="audio-row">
+        <label style="font-size:12px;color:var(--text-muted);min-width:80px">Load audio:</label>
+        <input type="file" accept="audio/*" onchange="loadAudio(this, 'audio-r3-${i}')" style="font-size:12px;color:var(--text-muted);">
+        <audio id="audio-r3-${i}" controls style="flex:1;min-width:180px;height:32px;display:none;"></audio>
+      </div>
+      <div class="card-btns">
+        ${s.hint ? `<button onclick="showHint('r3hint-${i}')">Show Hint</button>` : ''}
+        <button class="reveal-btn" onclick="revealAnswer('r3ans-${i}')">Reveal Answer</button>
+        <button onclick="hideAnswer('r3ans-${i}')">Hide</button>
+      </div>
+      <div class="answer-block" id="r3ans-${i}">
+        <div class="answer-label">Answer</div>
+        <div class="answer-text" style="font-style:normal;font-size:17px;font-family:'Playfair Display',serif;">${s.answer}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">${s.answerMeta}</div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ── BUILD R4
+function buildR4() {
+  const grid = document.getElementById('rf-grid');
+  r4Words.forEach((w, i) => {
+    const card = document.createElement('div');
+    card.className = 'rf-card';
+    card.id = 'rfw-' + i;
+    card.innerHTML = `<div class="word-label">${w.word}</div><div class="word-hint">${w.hint}</div>`;
+    card.onclick = () => activateRFWord(w.word, i);
+    grid.appendChild(card);
+  });
+}
+
+function activateRFWord(word, idx) {
+  document.querySelectorAll('.rf-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('rfw-' + idx).classList.add('active');
+  currentRFWord = word;
+  document.getElementById('rf-word-display').textContent = word;
+  document.getElementById('rf-active-area').classList.add('visible');
+  pauseRFTimer();
+  rfSeconds = rfMax;
+  updateRFDisplay();
+}
+
+function startRFTimer() {
+  if (rfTimerInterval) return;
+  rfTimerInterval = setInterval(() => {
+    rfSeconds--;
+    if (rfSeconds <= 0) { rfSeconds = 0; clearInterval(rfTimerInterval); rfTimerInterval = null; toast("Time's up for " + currentRFWord + '!'); }
+    updateRFDisplay();
+  }, 1000);
+}
+function pauseRFTimer() { clearInterval(rfTimerInterval); rfTimerInterval = null; }
+function resetRFTimer() { pauseRFTimer(); rfSeconds = rfMax; updateRFDisplay(); }
+function updateRFDisplay() {
+  document.getElementById('rf-timer').textContent = rfSeconds;
+  document.getElementById('rf-timer').classList.toggle('urgent', rfSeconds <= 10);
+  document.getElementById('rf-progress-bar').style.width = (rfSeconds / rfMax * 100) + '%';
+  broadcastState();
+}
+
+// ── SHARED
+function revealAnswer(id) { document.getElementById(id).classList.add('visible'); }
+function hideAnswer(id) { document.getElementById(id).classList.remove('visible'); }
+function showHint(id) { document.getElementById(id).classList.add('visible'); }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+buildR2();
+buildR3();
+buildR4();
+
+// ── AUDIENCE SCREEN
+const isAudienceMode = new URLSearchParams(location.search).has('audience');
+let _bc;
+try { _bc = new BroadcastChannel('antakshari'); } catch(e) {}
+
+function openAudienceScreen() {
+  window.open(location.href.split('?')[0] + '?audience', '_blank', 'noopener');
+}
+
+function broadcastState() {
+  if (isAudienceMode) return;
+  const state = {
+    scores: [...scores],
+    teamNames: [
+      document.getElementById('label-t1').textContent,
+      document.getElementById('label-t2').textContent,
+      document.getElementById('label-t3').textContent
+    ],
+    round: document.getElementById('current-round-badge').textContent,
+    r1Timer: document.getElementById('timer-display').textContent,
+    r1Urgent: document.getElementById('timer-display').classList.contains('urgent'),
+    rfVisible: document.getElementById('rf-active-area').classList.contains('visible'),
+    rfWord: currentRFWord,
+    rfSeconds,
+    rfMax,
+    rfUrgent: rfSeconds <= 10
+  };
+  try { localStorage.setItem('antakshari_state', JSON.stringify(state)); } catch(e) {}
+  try { if (_bc) _bc.postMessage('update'); } catch(e) {}
+}
+
+function applyAudienceState(d) {
+  if (!d) return;
+  d.teamNames.forEach((name, i) => {
+    document.getElementById('aud-name-' + i).textContent = name;
+    document.getElementById('aud-score-' + i).textContent = d.scores[i];
+  });
+  document.getElementById('aud-round').textContent = d.round;
+  const r1Active = d.round.includes('Traditional');
+  document.getElementById('aud-r1-area').style.display = r1Active ? 'block' : 'none';
+  document.getElementById('aud-rf-area').style.display = d.rfVisible ? 'block' : 'none';
+  document.getElementById('aud-no-timer').textContent = (!r1Active && !d.rfVisible) ? 'No active timer' : '';
+  document.getElementById('aud-r1-timer').textContent = d.r1Timer;
+  document.getElementById('aud-r1-timer').classList.toggle('urgent', d.r1Urgent);
+  if (d.rfWord) document.getElementById('aud-rf-word').textContent = d.rfWord;
+  document.getElementById('aud-rf-timer').textContent = d.rfSeconds;
+  document.getElementById('aud-rf-timer').classList.toggle('urgent', d.rfUrgent);
+  document.getElementById('aud-rf-bar').style.width = (d.rfSeconds / d.rfMax * 100) + '%';
+}
+
+function readAndApplyState() {
+  try {
+    const raw = localStorage.getItem('antakshari_state');
+    if (raw) applyAudienceState(JSON.parse(raw));
+  } catch(e) {}
+}
+
+if (isAudienceMode) {
+  document.getElementById('topbar').style.display = 'none';
+  document.getElementById('scoreboard').style.display = 'none';
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('toast').style.display = 'none';
+  document.getElementById('audience-root').style.display = 'flex';
+  readAndApplyState();
+  if (_bc) _bc.onmessage = readAndApplyState;
+  window.addEventListener('storage', (e) => { if (e.key === 'antakshari_state') readAndApplyState(); });
+  setInterval(readAndApplyState, 500);
+} else {
+  broadcastState();
+}
+</script>
+</body>
+</html>
